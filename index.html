@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#25473a" />
   <title>Despensa & Compras</title>
+  <link rel="manifest" href="./manifest.json">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fuente Inter -->
@@ -242,13 +243,6 @@
         </div>
         <input id="inputImportJSON" type="file" accept=".json,application/json" class="hidden" />
       </label>
-      <button id="btnLoadSample" type="button" class="w-full flex items-center gap-3 bg-surface-2 hover:bg-amber-900/30 border border-subtle rounded-2xl p-3.5 text-left text-sm font-medium transition">
-        <span class="text-xl">✨</span>
-        <div>
-          <div>Cargar datos de ejemplo</div>
-          <div class="text-[11px] text-white/50 font-normal">8 productos con historial (incluye Indeterminado)</div>
-        </div>
-      </button>
       <button id="btnClearAll" type="button" class="w-full flex items-center gap-3 bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/50 rounded-2xl p-3.5 text-left text-sm font-medium text-rose-300 transition">
         <span class="text-xl">🗑️</span>
         <div>
@@ -1386,5 +1380,12 @@
       });
     });
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
 </body>
 </html>
