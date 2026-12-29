@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#25473a" />
+  <title>Despensa & Compras</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #111a0e;
+      color: #f3f7f0;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .bg-header { background-color: #25473a; }
+    .bg-surface { background-color: #182314; }
+    .bg-surface-2 { background-color: #1f2e1a; }
+    .border-subtle { border-color: #2c4026; }
+    .fab-yellow {
+      background-color: #ffca28;
+      color: #1a2414;
+      box-shadow: 0 6px 20px rgba(255, 202, 40, 0.35);
+    }
+    .fab-yellow:active {
+      transform: translateX(-50%) scale(0.94);
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #111a0e; }
+    ::-webkit-scrollbar-thumb { background: #2d4739; border-radius: 999px; }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.2s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in { animation: fadeIn 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="pb-28">
+
+  <!-- Contenedor principal centrado tipo app móvil -->
+  <div class="w-full max-w-md mx-auto min-h-screen flex flex-col relative shadow-2xl bg-[#111a0e]">
+
+    <!-- CABECERA FIJA VERDE PINO -->
+    <header class="bg-header sticky top-0 z-30 shadow-md rounded-b-2xl">
+      <div class="flex items-center justify-between px-4 pt-4 pb-2">
+        <button id="btnMenu" type="button" aria-label="Menú y respaldo" class="p-2 -ml-2 rounded-full hover:bg-white/10 active:bg-white/20 transition">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <h1 class="text-lg font-semibold tracking-wide text-white flex-1 ml-2">Despensa & Compras</h1>
+        <button id="btnQuickExport" type="button" title="Opciones de datos" class="p-2 -mr-2 rounded-full hover:bg-white/10 active:bg-white/20 transition">
+          <svg class="w-5 h-5 text-white/90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 3 Pestañas superiores -->
+      <nav class="grid grid-cols-3 text-center mt-1" role="tablist">
+        <button type="button" data-tab="despensa" class="tab-btn py-3 text-xs sm:text-sm font-semibold tracking-wider uppercase text-white relative transition">
+          DESPENSA
+          <span class="tab-indicator absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-1 bg-white rounded-t-full transition-all"></span>
+        </button>
+        <button type="button" data-tab="compras" class="tab-btn py-3 text-xs sm:text-sm font-semibold tracking-wider uppercase text-white/60 relative transition">
+          COMPRAS
+          <span class="tab-indicator absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-1 bg-white rounded-t-full transition-all"></span>
+        </button>
+        <button type="button" data-tab="analisis" class="tab-btn py-3 text-xs sm:text-sm font-semibold tracking-wider uppercase text-white/60 relative transition">
+          ANÁLISIS
+          <span class="tab-indicator absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-1 bg-white rounded-t-full transition-all"></span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 px-4 pt-5 pb-8">
+
+      <!-- VISTA 1: DESPENSA -->
+      <section id="view-despensa" class="space-y-4">
+        <div class="flex items-center justify-between text-[11px] text-white/75 bg-surface px-3.5 py-2.5 rounded-2xl border border-subtle">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Al día</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> ≤7d</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Venc.</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Indet.</span>
+          </div>
+          <span id="despensaTotalValue" class="font-semibold text-amber-300 text-xs">$0.00</span>
+        </div>
+
+        <div class="relative">
+          <input id="searchDespensa" type="text" placeholder="Buscar alimento o artículo..." class="w-full bg-surface border border-subtle rounded-2xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-500" />
+          <svg class="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </div>
+
+        <!-- Cuadrícula 4 columnas de íconos circulares -->
+        <div id="despensaGrid" class="grid grid-cols-4 gap-x-2 gap-y-5 pt-1"></div>
+
+        <div id="despensaEmpty" class="hidden text-center py-12 text-white/50 text-sm">
+          <div class="text-4xl mb-2">🛒</div>
+          No hay artículos aún.<br/>Toca el botón amarillo <b>+</b> para agregar.
+        </div>
+      </section>
+
+      <!-- VISTA 2: COMPRAS -->
+      <section id="view-compras" class="hidden space-y-4">
+        <div class="bg-surface border border-subtle rounded-2xl p-4 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] text-white/60 uppercase tracking-wider">Gasto total registrado</p>
+            <p id="comprasTotalGlobal" class="text-2xl font-bold text-amber-300 mt-0.5">$0.00</p>
+          </div>
+          <button id="btnNuevaCompraInline" type="button" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+            + Registrar compra
+          </button>
+        </div>
+
+        <div id="comprasList" class="space-y-4"></div>
+        <div id="comprasEmpty" class="hidden text-center py-12 text-white/50 text-sm">
+          <div class="text-4xl mb-2">🧾</div>
+          Aún no tienes compras registradas.
+        </div>
+      </section>
+
+      <!-- VISTA 3: ANÁLISIS -->
+      <section id="view-analisis" class="hidden space-y-4">
+        <!-- Tarjetas KPI -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5">
+            <p class="text-[11px] text-white/60 uppercase tracking-wider">Gasto total</p>
+            <p id="kpiGastoTotal" class="text-xl font-bold text-white mt-1">$0.00</p>
+          </div>
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5">
+            <p class="text-[11px] text-white/60 uppercase tracking-wider">Valor en casa</p>
+            <p id="kpiValorCasa" class="text-xl font-bold text-emerald-400 mt-1">$0.00</p>
+          </div>
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5">
+            <p class="text-[11px] text-white/60 uppercase tracking-wider">Por vencer (≤7d)</p>
+            <p id="kpiRiesgoVencer" class="text-xl font-bold text-amber-400 mt-1">$0.00</p>
+          </div>
+          <div class="bg-surface border border-subtle rounded-2xl p-3.5">
+            <p class="text-[11px] text-white/60 uppercase tracking-wider">Desperdicio est.</p>
+            <p id="kpiDesperdicio" class="text-xl font-bold text-rose-400 mt-1">$0.00</p>
+          </div>
+        </div>
+
+        <!-- Gráfico 1: Barras -->
+        <div class="bg-surface border border-subtle rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-white">Gasto en el tiempo (Barras)</h2>
+            <select id="selectBarMetric" class="bg-surface-2 border border-subtle text-xs text-white rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+              <option value="gasto_mes">Por mes</option>
+              <option value="gasto_vs_desp">Gasto vs. Desperdicio</option>
+            </select>
+          </div>
+          <div class="relative w-full h-56">
+            <canvas id="chartBar"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: Dispersión con Líneas -->
+        <div class="bg-surface border border-subtle rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-white">Dispersión con Líneas</h2>
+            <select id="selectLineMetric" class="bg-surface-2 border border-subtle text-xs text-white rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+              <option value="precio_item">Precio unitario</option>
+              <option value="gasto_acumulado">Gasto acumulado</option>
+            </select>
+          </div>
+          <div id="wrapSelectItemPrecio" class="flex items-center gap-2">
+            <label for="selectItemPrecio" class="text-[11px] text-white/60 whitespace-nowrap">Producto:</label>
+            <select id="selectItemPrecio" class="w-full bg-surface-2 border border-subtle text-xs text-white rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-500"></select>
+          </div>
+          <div class="relative w-full h-56">
+            <canvas id="chartLine"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Anillo -->
+        <div class="bg-surface border border-subtle rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-white">Gráfico de Anillo</h2>
+            <select id="selectDoughnutMetric" class="bg-surface-2 border border-subtle text-xs text-white rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+              <option value="estado">Estado del inventario</option>
+              <option value="categoria">Por categoría</option>
+            </select>
+          </div>
+          <div class="relative w-full h-56 flex items-center justify-center">
+            <canvas id="chartDoughnut"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTÓN FLOTANTE AMARILLO (+) -->
+    <button id="fabAdd" type="button" aria-label="Agregar ítem o compra" class="fab-yellow fixed bottom-6 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full flex items-center justify-center z-40 transition">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- MODAL: MENÚ / RESPALDO -->
+  <div id="modalMenu" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div class="w-full max-w-md bg-[#182314] border border-subtle rounded-t-3xl sm:rounded-3xl p-5 space-y-3 animate-slide-up">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-base font-bold text-white">Opciones y Respaldo</h3>
+        <button type="button" data-close="modalMenu" class="p-1.5 rounded-full hover:bg-white/10 text-white/70">✕</button>
+      </div>
+      <button id="btnExportJSON" type="button" class="w-full flex items-center gap-3 bg-surface-2 hover:bg-emerald-900/50 border border-subtle rounded-2xl p-3.5 text-left text-sm font-medium transition">
+        <span class="text-xl">💾</span>
+        <div>
+          <div>Exportar respaldo (JSON)</div>
+          <div class="text-[11px] text-white/50 font-normal">Descarga tus ítems, compras y eventos</div>
+        </div>
+      </button>
+      <label class="w-full flex items-center gap-3 bg-surface-2 hover:bg-emerald-900/50 border border-subtle rounded-2xl p-3.5 text-left text-sm font-medium cursor-pointer transition">
+        <span class="text-xl">📂</span>
+        <div>
+          <div>Importar respaldo (JSON)</div>
+          <div class="text-[11px] text-white/50 font-normal">Restaura un archivo guardado previamente</div>
+        </div>
+        <input id="inputImportJSON" type="file" accept=".json,application/json" class="hidden" />
+      </label>
+      <button id="btnLoadSample" type="button" class="w-full flex items-center gap-3 bg-surface-2 hover:bg-amber-900/30 border border-subtle rounded-2xl p-3.5 text-left text-sm font-medium transition">
+        <span class="text-xl">✨</span>
+        <div>
+          <div>Cargar datos de ejemplo</div>
+          <div class="text-[11px] text-white/50 font-normal">8 productos con historial (incluye Indeterminado)</div>
+        </div>
+      </button>
+      <button id="btnClearAll" type="button" class="w-full flex items-center gap-3 bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/50 rounded-2xl p-3.5 text-left text-sm font-medium text-rose-300 transition">
+        <span class="text-xl">🗑️</span>
+        <div>
+          <div>Borrar todos los datos</div>
+          <div class="text-[11px] text-rose-300/60 font-normal">Deja la aplicación completamente vacía</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR / VER ÍTEM -->
+  <div id="modalItem" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto bg-[#182314] border border-subtle rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="itemModalBadge" class="w-11 h-11 rounded-full flex items-center justify-center text-2xl shadow-inner"></div>
+          <div>
+            <h3 id="itemModalTitle" class="text-base font-bold text-white leading-tight">Editar producto</h3>
+            <p id="itemModalStatus" class="text-[11px] text-white/60"></p>
+          </div>
+        </div>
+        <button type="button" data-close="modalItem" class="p-1.5 rounded-full hover:bg-white/10 text-white/70">✕</button>
+      </div>
+
+      <!-- Control rápido de cantidad -->
+      <div class="bg-surface-2 border border-subtle rounded-2xl p-3.5 flex items-center justify-between">
+        <button id="btnQtyMinus" type="button" class="w-12 h-12 rounded-2xl bg-rose-600/85 hover:bg-rose-500 active:scale-95 text-white text-2xl font-bold flex items-center justify-center transition">−</button>
+        <div class="text-center">
+          <div id="itemModalQtyDisplay" class="text-3xl font-bold text-white leading-none">0</div>
+          <div id="itemModalUnitDisplay" class="text-xs text-white/60 mt-1">unid</div>
+        </div>
+        <button id="btnQtyPlus" type="button" class="w-12 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-2xl font-bold flex items-center justify-center transition">+</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Nombre</label>
+            <input id="editItemName" type="text" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Categoría</label>
+            <select id="editItemCategory" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+              <option value="Granos">Granos</option>
+              <option value="Lácteos">Lácteos</option>
+              <option value="Proteínas">Proteínas</option>
+              <option value="Verduras">Verduras</option>
+              <option value="Limpieza">Limpieza</option>
+              <option value="Aceites">Aceites</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Ícono / Emoji</label>
+            <input id="editItemIcon" type="text" maxlength="4" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-center text-lg text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Unidad</label>
+            <select id="editItemUnit" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+              <option value="unid">unid</option>
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="L">L</option>
+              <option value="paq">paq</option>
+              <option value="bot">bot</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-white/60 mb-1.5">Color del círculo</label>
+          <div id="editColorPalette" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Precio unitario ($)</label>
+            <input id="editItemPrice" type="number" step="0.01" min="0" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Fecha compra</label>
+            <input id="editItemBuyDate" type="date" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="editItemExpDate" class="text-[11px] text-white/60">Fecha de vencimiento</label>
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+              <input id="editItemIndet" type="checkbox" class="accent-slate-400 w-3.5 h-3.5 rounded" />
+              Indeterminado / Sin fecha
+            </label>
+          </div>
+          <input id="editItemExpDate" type="date" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="btnDeleteItem" type="button" class="px-4 py-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-xs font-semibold transition">Eliminar</button>
+        <button id="btnSaveItem" type="button" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AGREGAR NUEVO ÍTEM O REGISTRAR COMPRA -->
+  <div id="modalAdd" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto bg-[#182314] border border-subtle rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Agregar</h3>
+        <button type="button" data-close="modalAdd" class="p-1.5 rounded-full hover:bg-white/10 text-white/70">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 bg-surface-2 p-1 rounded-xl border border-subtle">
+        <button id="addModeNewItem" type="button" class="py-2 text-xs font-semibold rounded-lg bg-emerald-700 text-white transition">Nuevo ítem</button>
+        <button id="addModeCompra" type="button" class="py-2 text-xs font-semibold rounded-lg text-white/60 transition">Registrar compra</button>
+      </div>
+
+      <!-- FORM A: Nuevo Ítem -->
+      <div id="formNewItem" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Nombre *</label>
+            <input id="newItemName" type="text" placeholder="Ej. Café, Pasta..." class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Categoría</label>
+            <select id="newItemCategory" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+              <option value="Granos">Granos</option>
+              <option value="Lácteos">Lácteos</option>
+              <option value="Proteínas">Proteínas</option>
+              <option value="Verduras">Verduras</option>
+              <option value="Limpieza">Limpieza</option>
+              <option value="Aceites">Aceites</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Ícono / Emoji</label>
+            <input id="newItemIcon" type="text" value="🍎" maxlength="4" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-center text-lg text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Unidad</label>
+            <select id="newItemUnit" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+              <option value="unid">unid</option>
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="L">L</option>
+              <option value="paq">paq</option>
+              <option value="bot">bot</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-white/60 mb-1.5">Color del círculo</label>
+          <div id="newColorPalette" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Cantidad inicial</label>
+            <input id="newItemQty" type="number" step="1" min="0" value="1" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Precio unitario ($)</label>
+            <input id="newItemPrice" type="number" step="0.01" min="0" value="0" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Fecha compra</label>
+            <input id="newItemBuyDate" type="date" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Vencimiento</label>
+            <input id="newItemExpDate" type="date" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="newItemIndet" type="checkbox" class="accent-slate-400 w-4 h-4 rounded" />
+          Indeterminado / Sin fecha de vencimiento
+        </label>
+        <button id="btnCreateNewItem" type="button" class="w-full py-3 mt-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#182314] font-bold text-sm transition">
+          Guardar en Despensa
+        </button>
+      </div>
+
+      <!-- FORM B: Registrar Compra -->
+      <div id="formNewCompra" class="hidden space-y-3 text-sm">
+        <div>
+          <label class="block text-[11px] text-white/60 mb-1">Producto</label>
+          <select id="compraItemSelect" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Cantidad comprada</label>
+            <input id="compraQty" type="number" step="0.1" min="0.1" value="1" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Tipo de precio</label>
+            <select id="compraPriceType" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+              <option value="total">Total pagado ($)</option>
+              <option value="unit">Unitario ($)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-white/60 mb-1">Monto ($)</label>
+          <input id="compraAmount" type="number" step="0.01" min="0" placeholder="0.00" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Fecha compra</label>
+            <input id="compraDate" type="date" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-white/60 mb-1">Vencimiento</label>
+            <input id="compraExpDate" type="date" class="w-full bg-surface-2 border border-subtle rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="compraIndet" type="checkbox" class="accent-slate-400 w-4 h-4 rounded" />
+          Indeterminado / Sin fecha de vencimiento
+        </label>
+        <button id="btnSaveCompra" type="button" class="w-full py-3 mt-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#182314] font-bold text-sm transition">
+          Registrar Compra
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGLA DE DESPERDICIO (al llegar a 0) -->
+  <div id="modalZero" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4 animate-fade-in">
+    <div class="w-full max-w-sm bg-[#182314] border border-subtle rounded-3xl p-5 text-center space-y-4 animate-slide-up">
+      <div class="text-4xl">🤔</div>
+      <div>
+        <h3 class="text-base font-bold text-white">Llegaste a 0 unidades</h3>
+        <p id="zeroItemText" class="text-xs text-white/70 mt-1">¿Qué pasó con este producto?</p>
+      </div>
+      <div class="space-y-2">
+        <button id="btnZeroConsumed" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">
+          ✅ Consumido (uso normal)
+        </button>
+        <button id="btnZeroWasted" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">
+          🗑️ Desperdiciado / Vencido
+        </button>
+        <button id="btnZeroSkip" type="button" class="w-full py-2.5 rounded-xl bg-surface-2 hover:bg-white/10 text-white/70 text-xs font-medium transition">
+          Omitir por ahora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST (sin alert()) -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[70] bg-[#25473a] border border-emerald-400/40 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    // =====================================================================
+    //  DESPENSA & COMPRAS — Lógica principal y persistencia en localStorage
+    // =====================================================================
+    const STORAGE_KEY = 'despensa_compras_v2';
+    const PALETTE = [
+      '#e53935', '#26a69a', '#fb8c00', '#42a5f5',
+      '#ec407a', '#66bb6a', '#ffca28', '#1e88e5',
+      '#8e24aa', '#64748b', '#ff7043', '#26c6da'
+    ];
+
+    let state = { items: [], purchases: [], events: [] };
+    let activeTab = 'despensa';
+    let editingItemId = null;
+    let pendingZeroItem = null;
+    let selectedNewColor = PALETTE[5];
+    let selectedEditColor = PALETTE[5];
+
+    let chartBar = null;
+    let chartLine = null;
+    let chartDoughnut = null;
+
+    function uid() {
+      return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function todayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return 999;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      return Math.round((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function fmtMoney(n) {
+      return '$' + (Number(n) || 0).toFixed(2);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // 8 productos de ejemplo (incluye Pollo por vencer, Tomate vencido y Queso artesanal Indeterminado)
+    function createSampleData() {
+      const items = [
+        { id: 'i_arroz', name: 'Arroz', category: 'Granos', icon: '🍚', color: '#66bb6a', qty: 3, unit: 'kg', price: 1.40, buyDate: todayStr(-10), expDate: todayStr(180), isIndeterminate: false },
+        { id: 'i_leche', name: 'Leche', category: 'Lácteos', icon: '🥛', color: '#42a5f5', qty: 2, unit: 'L', price: 1.65, buyDate: todayStr(-4), expDate: todayStr(14), isIndeterminate: false },
+        { id: 'i_pollo', name: 'Pollo', category: 'Proteínas', icon: '🍗', color: '#fb8c00', qty: 2, unit: 'kg', price: 4.80, buyDate: todayStr(-2), expDate: todayStr(3), isIndeterminate: false },
+        { id: 'i_tomate', name: 'Tomate', category: 'Verduras', icon: '🍅', color: '#e53935', qty: 4, unit: 'unid', price: 0.55, buyDate: todayStr(-8), expDate: todayStr(-1), isIndeterminate: false },
+        { id: 'i_huevos', name: 'Huevos', category: 'Proteínas', icon: '🥚', color: '#ffca28', qty: 12, unit: 'unid', price: 0.25, buyDate: todayStr(-6), expDate: todayStr(18), isIndeterminate: false },
+        { id: 'i_deterg', name: 'Detergente', category: 'Limpieza', icon: '🧴', color: '#ec407a', qty: 1, unit: 'bot', price: 6.90, buyDate: todayStr(-15), expDate: todayStr(300), isIndeterminate: false },
+        { id: 'i_aceite', name: 'Aceite', category: 'Aceites', icon: '🫗', color: '#26a69a', qty: 1, unit: 'L', price: 4.50, buyDate: todayStr(-18), expDate: todayStr(210), isIndeterminate: false },
+        { id: 'i_queso', name: 'Queso art.', category: 'Lácteos', icon: '🧀', color: '#64748b', qty: 1, unit: 'kg', price: 7.50, buyDate: todayStr(-3), expDate: null, isIndeterminate: true }
+      ];
+
+      const purchases = [
+        { id: uid(), itemId: 'i_leche', qty: 3, unitPrice: 1.45, totalPrice: 4.35, date: todayStr(-62), expDate: todayStr(-50), isIndeterminate: false },
+        { id: uid(), itemId: 'i_arroz', qty: 4, unitPrice: 1.25, totalPrice: 5.00, date: todayStr(-58), expDate: todayStr(120), isIndeterminate: false },
+        { id: uid(), itemId: 'i_pollo', qty: 2, unitPrice: 4.20, totalPrice: 8.40, date: todayStr(-55), expDate: todayStr(-48), isIndeterminate: false },
+        { id: uid(), itemId: 'i_leche', qty: 2, unitPrice: 1.55, totalPrice: 3.10, date: todayStr(-33), expDate: todayStr(-20), isIndeterminate: false },
+        { id: uid(), itemId: 'i_pollo', qty: 2.5, unitPrice: 4.50, totalPrice: 11.25, date: todayStr(-30), expDate: todayStr(-23), isIndeterminate: false },
+        { id: uid(), itemId: 'i_aceite', qty: 1, unitPrice: 4.50, totalPrice: 4.50, date: todayStr(-18), expDate: todayStr(210), isIndeterminate: false },
+        { id: uid(), itemId: 'i_deterg', qty: 1, unitPrice: 6.90, totalPrice: 6.90, date: todayStr(-15), expDate: todayStr(300), isIndeterminate: false },
+        { id: uid(), itemId: 'i_arroz', qty: 3, unitPrice: 1.40, totalPrice: 4.20, date: todayStr(-10), expDate: todayStr(180), isIndeterminate: false },
+        { id: uid(), itemId: 'i_tomate', qty: 4, unitPrice: 0.55, totalPrice: 2.20, date: todayStr(-8), expDate: todayStr(-1), isIndeterminate: false },
+        { id: uid(), itemId: 'i_huevos', qty: 12, unitPrice: 0.25, totalPrice: 3.00, date: todayStr(-6), expDate: todayStr(18), isIndeterminate: false },
+        { id: uid(), itemId: 'i_leche', qty: 2, unitPrice: 1.65, totalPrice: 3.30, date: todayStr(-4), expDate: todayStr(14), isIndeterminate: false },
+        { id: uid(), itemId: 'i_queso', qty: 1, unitPrice: 7.50, totalPrice: 7.50, date: todayStr(-3), expDate: null, isIndeterminate: true },
+        { id: uid(), itemId: 'i_pollo', qty: 2, unitPrice: 4.80, totalPrice: 9.60, date: todayStr(-2), expDate: todayStr(3), isIndeterminate: false }
+      ];
+
+      const events = [
+        { id: uid(), itemId: 'i_tomate', type: 'wasted', qty: 2, value: 1.10, date: todayStr(-20) },
+        { id: uid(), itemId: 'i_leche', type: 'consumed', qty: 3, value: 4.35, date: todayStr(-50) }
+      ];
+
+      return { items, purchases, events };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error guardando datos:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items)) {
+            state = {
+              items: parsed.items || [],
+              purchases: parsed.purchases || [],
+              events: parsed.events || []
+            };
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Error leyendo datos:', e);
+      }
+      state = createSampleData();
+      saveState();
+    }
+
+    function getStatusInfo(item) {
+      if (item.isIndeterminate || !item.expDate) {
+        return { label: 'Indeterminado / Sin fecha', dot: 'bg-slate-400', ring: 'ring-slate-400/70', key: 'indeterminate' };
+      }
+      if (Number(item.qty) <= 0) {
+        return { label: 'Sin stock', dot: 'bg-gray-500', ring: 'ring-gray-500/40', key: 'ok' };
+      }
+      const d = daysUntil(item.expDate);
+      if (d < 0) return { label: `Vencido (${Math.abs(d)}d)`, dot: 'bg-rose-500', ring: 'ring-rose-500', key: 'expired' };
+      if (d <= 7) return { label: `Por vencer (${d}d)`, dot: 'bg-amber-400', ring: 'ring-amber-400', key: 'soon' };
+      return { label: `Al día (${d}d)`, dot: 'bg-emerald-400', ring: 'ring-emerald-400/70', key: 'ok' };
+    }
+
+    function buildColorPalette(containerId, currentColor, onSelect) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = '';
+      PALETTE.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `w-7 h-7 rounded-full border-2 transition ${c === currentColor ? 'border-white scale-110' : 'border-transparent'}`;
+        b.style.backgroundColor = c;
+        b.addEventListener('click', () => {
+          onSelect(c);
+          buildColorPalette(containerId, c, onSelect);
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    // =====================================================================
+    //  RENDERIZADO DE VISTAS
+    // =====================================================================
+    function renderDespensa() {
+      const grid = document.getElementById('despensaGrid');
+      const empty = document.getElementById('despensaEmpty');
+      const q = document.getElementById('searchDespensa').value.trim().toLowerCase();
+
+      const totalValor = state.items.reduce((acc, it) => acc + (Number(it.qty) * Number(it.price)), 0);
+      document.getElementById('despensaTotalValue').textContent = fmtMoney(totalValor);
+
+      const filtered = state.items.filter(it => it.name.toLowerCase().includes(q));
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      filtered.forEach(item => {
+        const st = getStatusInfo(item);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flex flex-col items-center group focus:outline-none';
+        btn.addEventListener('click', () => openItemModal(item.id));
+        btn.innerHTML = `
+          <div class="relative">
+            <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-md ring-2 ${st.ring} transition-transform group-active:scale-95" style="background-color: ${item.color}">
+              <span>${item.icon || '📦'}</span>
+            </div>
+            <span class="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-[#111a0e] border border-white/30 text-[11px] font-bold text-white flex items-center justify-center">
+              ${Number(item.qty)}
+            </span>
+            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${st.dot} border-2 border-[#111a0e]" title="${st.label}"></span>
+          </div>
+          <span class="mt-2 text-xs font-medium text-white/90 text-center leading-tight line-clamp-1 w-full">${item.name}</span>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCompras() {
+      const list = document.getElementById('comprasList');
+      const empty = document.getElementById('comprasEmpty');
+      list.innerHTML = '';
+
+      const totalGlobal = state.purchases.reduce((acc, p) => acc + (Number(p.totalPrice) || 0), 0);
+      document.getElementById('comprasTotalGlobal').textContent = fmtMoney(totalGlobal);
+
+      if (state.purchases.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const sorted = [...state.purchases].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const groups = {};
+      sorted.forEach(p => {
+        const key = p.date || todayStr();
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(p);
+      });
+
+      Object.keys(groups).sort((a, b) => b.localeCompare(a)).forEach(date => {
+        const dayTotal = groups[date].reduce((acc, p) => acc + Number(p.totalPrice), 0);
+        const card = document.createElement('div');
+        card.className = 'bg-surface border border-subtle rounded-2xl overflow-hidden';
+        card.innerHTML = `
+          <div class="flex items-center justify-between px-4 py-2.5 bg-surface-2 border-b border-subtle">
+            <span class="text-xs font-semibold text-white/80">${date}</span>
+            <span class="text-xs font-bold text-amber-300">${fmtMoney(dayTotal)}</span>
+          </div>
+          <div class="divide-y divide-[#23331e]"></div>
+        `;
+        const rows = card.querySelector('.divide-y');
+        groups[date].forEach(p => {
+          const item = state.items.find(i => i.id === p.itemId);
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between px-4 py-2.5 text-sm';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center text-lg shrink-0" style="background-color: ${item ? item.color : '#64748b'}">
+                ${item ? item.icon : '📦'}
+              </div>
+              <div class="truncate">
+                <div class="font-medium text-white truncate">${item ? item.name : 'Producto'}</div>
+                <div class="text-[11px] text-white/55">${p.qty} ${item ? item.unit : 'unid'} × ${fmtMoney(p.unitPrice)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-semibold text-white">${fmtMoney(p.totalPrice)}</span>
+              <button type="button" class="text-white/40 hover:text-rose-400 p-1 text-xs" title="Eliminar registro">✕</button>
+            </div>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            state.purchases = state.purchases.filter(x => x.id !== p.id);
+            saveState();
+            renderCompras();
+            showToast('Compra eliminada');
+          });
+          rows.appendChild(row);
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function renderAnalisis() {
+      const gastoTotal = state.purchases.reduce((acc, p) => acc + Number(p.totalPrice), 0);
+      const valorCasa = state.items.reduce((acc, i) => acc + (Number(i.qty) * Number(i.price)), 0);
+      const riesgoVencer = state.items
+        .filter(i => Number(i.qty) > 0 && !i.isIndeterminate && i.expDate && daysUntil(i.expDate) <= 7)
+        .reduce((acc, i) => acc + (Number(i.qty) * Number(i.price)), 0);
+      const desperdicioTotal = state.events
+        .filter(e => e.type === 'wasted')
+        .reduce((acc, e) => acc + Number(e.value), 0);
+
+      document.getElementById('kpiGastoTotal').textContent = fmtMoney(gastoTotal);
+      document.getElementById('kpiValorCasa').textContent = fmtMoney(valorCasa);
+      document.getElementById('kpiRiesgoVencer').textContent = fmtMoney(riesgoVencer);
+      document.getElementById('kpiDesperdicio').textContent = fmtMoney(desperdicioTotal);
+
+      const selItem = document.getElementById('selectItemPrecio');
+      const prevVal = selItem.value;
+      selItem.innerHTML = '';
+      state.items.forEach(it => {
+        const opt = document.createElement('option');
+        opt.value = it.id;
+        opt.textContent = `${it.icon} ${it.name}`;
+        selItem.appendChild(opt);
+      });
+      if (prevVal && state.items.some(i => i.id === prevVal)) selItem.value = prevVal;
+
+      renderBarChart();
+      renderLineChart();
+      renderDoughnutChart();
+    }
+
+    function renderBarChart() {
+      const ctx = document.getElementById('chartBar').getContext('2d');
+      const metric = document.getElementById('selectBarMetric').value;
+      if (chartBar) chartBar.destroy();
+
+      const byMonth = {};
+      state.purchases.forEach(p => {
+        const m = (p.date || '').slice(0, 7);
+        if (!m) return;
+        if (!byMonth[m]) byMonth[m] = { gasto: 0, desp: 0 };
+        byMonth[m].gasto += Number(p.totalPrice);
+      });
+      state.events.filter(e => e.type === 'wasted').forEach(e => {
+        const m = (e.date || '').slice(0, 7);
+        if (!m) return;
+        if (!byMonth[m]) byMonth[m] = { gasto: 0, desp: 0 };
+        byMonth[m].desp += Number(e.value);
+      });
+
+      const labels = Object.keys(byMonth).sort();
+      const datasets = metric === 'gasto_mes'
+        ? [{
+            label: 'Gasto ($)',
+            data: labels.map(m => Number(byMonth[m].gasto.toFixed(2))),
+            backgroundColor: '#ffca28',
+            borderRadius: 8
+          }]
+        : [
+            {
+              label: 'Comprado ($)',
+              data: labels.map(m => Number(byMonth[m].gasto.toFixed(2))),
+              backgroundColor: '#66bb6a',
+              borderRadius: 8
+            },
+            {
+              label: 'Desperdicio ($)',
+              data: labels.map(m => Number(byMonth[m].desp.toFixed(2))),
+              backgroundColor: '#e53935',
+              borderRadius: 8
+            }
+          ];
+
+      chartBar = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: labels.length ? labels : ['Sin datos'], datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#dbe7d6', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#b4c5ae', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#b4c5ae', font: { size: 10 } }, grid: { color: '#263621' } }
+          }
+        }
+      });
+    }
+
+    function renderLineChart() {
+      const ctx = document.getElementById('chartLine').getContext('2d');
+      const metric = document.getElementById('selectLineMetric').value;
+      document.getElementById('wrapSelectItemPrecio').style.display = metric === 'precio_item' ? 'flex' : 'none';
+      if (chartLine) chartLine.destroy();
+
+      let labels = [];
+      let data = [];
+      let labelText = '';
+
+      if (metric === 'precio_item') {
+        const itemId = document.getElementById('selectItemPrecio').value;
+        const rows = state.purchases
+          .filter(p => p.itemId === itemId)
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        labels = rows.map(r => (r.date || '').slice(5));
+        data = rows.map(r => Number(Number(r.unitPrice).toFixed(2)));
+        labelText = 'Precio unitario ($)';
+      } else {
+        const byDate = {};
+        state.purchases.forEach(p => {
+          const d = p.date || todayStr();
+          byDate[d] = (byDate[d] || 0) + Number(p.totalPrice);
+        });
+        let running = 0;
+        const sortedDates = Object.keys(byDate).sort();
+        labels = sortedDates.map(d => d.slice(5));
+        data = sortedDates.map(d => {
+          running += byDate[d];
+          return Number(running.toFixed(2));
+        });
+        labelText = 'Gasto acumulado ($)';
+      }
+
+      chartLine = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['Sin datos'],
+          datasets: [{
+            label: labelText,
+            data: data.length ? data : [0],
+            borderColor: '#26c6da',
+            backgroundColor: 'rgba(38, 198, 218, 0.18)',
+            pointBackgroundColor: '#ffca28',
+            pointBorderColor: '#111a0e',
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#dbe7d6', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#b4c5ae', font: { size: 10 } }, grid: { color: '#1f2e1a' } },
+            y: { ticks: { color: '#b4c5ae', font: { size: 10 } }, grid: { color: '#263621' } }
+          }
+        }
+      });
+    }
+
+    function renderDoughnutChart() {
+      const ctx = document.getElementById('chartDoughnut').getContext('2d');
+      const metric = document.getElementById('selectDoughnutMetric').value;
+      if (chartDoughnut) chartDoughnut.destroy();
+
+      let labels = [];
+      let data = [];
+      let colors = [];
+
+      if (metric === 'estado') {
+        let ok = 0, soon = 0, exp = 0, indet = 0;
+        state.items.forEach(it => {
+          if (Number(it.qty) <= 0) return;
+          const st = getStatusInfo(it).key;
+          const val = Number(it.qty) * Number(it.price);
+          if (st === 'expired') exp += val;
+          else if (st === 'soon') soon += val;
+          else if (st === 'indeterminate') indet += val;
+          else ok += val;
+        });
+        labels = ['Al día ($)', 'Por vencer ≤7d ($)', 'Vencido ($)', 'Sin fecha / Indet. ($)'];
+        data = [Number(ok.toFixed(2)), Number(soon.toFixed(2)), Number(exp.toFixed(2)), Number(indet.toFixed(2))];
+        colors = ['#66bb6a', '#ffca28', '#e53935', '#94a3b8'];
+      } else {
+        const totals = {};
+        state.items.forEach(it => {
+          const cat = it.category || 'Otros';
+          totals[cat] = (totals[cat] || 0) + (Number(it.qty) * Number(it.price));
+        });
+        Object.entries(totals).forEach(([cat, val], idx) => {
+          labels.push(cat);
+          data.push(Number(val.toFixed(2)));
+          colors.push(PALETTE[idx % PALETTE.length]);
+        });
+      }
+
+      chartDoughnut = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['Sin datos'],
+          datasets: [{
+            data: data.length ? data : [1],
+            backgroundColor: colors.length ? colors : ['#2c4026'],
+            borderColor: '#182314',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { color: '#dbe7d6', font: { size: 11 }, boxWidth: 12 }
+            }
+          }
+        }
+      });
+    }
+
+    // =====================================================================
+    //  MODALES
+    // =====================================================================
+    function openItemModal(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      editingItemId = itemId;
+      selectedEditColor = item.color || PALETTE[5];
+
+      const st = getStatusInfo(item);
+      document.getElementById('itemModalBadge').style.backgroundColor = selectedEditColor;
+      document.getElementById('itemModalBadge').textContent = item.icon || '📦';
+      document.getElementById('itemModalTitle').textContent = item.name;
+      document.getElementById('itemModalStatus').textContent = st.label;
+      document.getElementById('itemModalQtyDisplay').textContent = item.qty;
+      document.getElementById('itemModalUnitDisplay').textContent = item.unit;
+
+      document.getElementById('editItemName').value = item.name;
+      document.getElementById('editItemCategory').value = item.category || 'Otros';
+      document.getElementById('editItemIcon').value = item.icon || '📦';
+      document.getElementById('editItemUnit').value = item.unit || 'unid';
+      document.getElementById('editItemPrice').value = item.price;
+      document.getElementById('editItemBuyDate').value = item.buyDate || '';
+
+      const isIndet = Boolean(item.isIndeterminate || !item.expDate);
+      const chk = document.getElementById('editItemIndet');
+      const expInput = document.getElementById('editItemExpDate');
+      chk.checked = isIndet;
+      expInput.disabled = isIndet;
+      expInput.value = isIndet ? '' : (item.expDate || '');
+
+      buildColorPalette('editColorPalette', selectedEditColor, (c) => {
+        selectedEditColor = c;
+        document.getElementById('itemModalBadge').style.backgroundColor = c;
+      });
+
+      document.getElementById('modalItem').classList.remove('hidden');
+    }
+
+    function populateCompraSelect() {
+      const sel = document.getElementById('compraItemSelect');
+      sel.innerHTML = '';
+      if (state.items.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Primero crea un producto';
+        sel.appendChild(opt);
+        return;
+      }
+      state.items.forEach(it => {
+        const opt = document.createElement('option');
+        opt.value = it.id;
+        opt.textContent = `${it.icon} ${it.name} (${it.qty} ${it.unit})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function switchAddMode(mode) {
+      const btnNew = document.getElementById('addModeNewItem');
+      const btnCompra = document.getElementById('addModeCompra');
+      const fNew = document.getElementById('formNewItem');
+      const fCompra = document.getElementById('formNewCompra');
+
+      if (mode === 'new') {
+        btnNew.className = 'py-2 text-xs font-semibold rounded-lg bg-emerald-700 text-white transition';
+        btnCompra.className = 'py-2 text-xs font-semibold rounded-lg text-white/60 transition';
+        fNew.classList.remove('hidden');
+        fCompra.classList.add('hidden');
+      } else {
+        btnCompra.className = 'py-2 text-xs font-semibold rounded-lg bg-emerald-700 text-white transition';
+        btnNew.className = 'py-2 text-xs font-semibold rounded-lg text-white/60 transition';
+        fCompra.classList.remove('hidden');
+        fNew.classList.add('hidden');
+        populateCompraSelect();
+      }
+    }
+
+    function openAddModal(mode = 'new') {
+      document.getElementById('newItemBuyDate').value = todayStr();
+      document.getElementById('newItemExpDate').value = todayStr(14);
+      document.getElementById('newItemExpDate').disabled = false;
+      document.getElementById('newItemIndet').checked = false;
+
+      document.getElementById('compraDate').value = todayStr();
+      document.getElementById('compraExpDate').value = todayStr(14);
+      document.getElementById('compraExpDate').disabled = false;
+      document.getElementById('compraIndet').checked = false;
+
+      buildColorPalette('newColorPalette', selectedNewColor, (c) => { selectedNewColor = c; });
+      populateCompraSelect();
+      switchAddMode(mode);
+      document.getElementById('modalAdd').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-white/60', !isActive);
+        btn.querySelector('.tab-indicator').style.width = isActive ? '4rem' : '0';
+      });
+      document.getElementById('view-despensa').classList.toggle('hidden', tab !== 'despensa');
+      document.getElementById('view-compras').classList.toggle('hidden', tab !== 'compras');
+      document.getElementById('view-analisis').classList.toggle('hidden', tab !== 'analisis');
+
+      if (tab === 'despensa') renderDespensa();
+      if (tab === 'compras') renderCompras();
+      if (tab === 'analisis') renderAnalisis();
+    }
+
+    // =====================================================================
+    //  INICIALIZACIÓN Y EVENT LISTENERS
+    // =====================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderDespensa();
+
+      // Pestañas
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Buscador despensa
+      document.getElementById('searchDespensa').addEventListener('input', renderDespensa);
+
+      // Menú y respaldo
+      document.getElementById('btnMenu').addEventListener('click', () => {
+        document.getElementById('modalMenu').classList.remove('hidden');
+      });
+      document.getElementById('btnQuickExport').addEventListener('click', () => {
+        document.getElementById('modalMenu').classList.remove('hidden');
+      });
+
+      // Cerrar modales
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.close).classList.add('hidden');
+        });
+      });
+
+      // Botón flotante amarillo (+)
+      document.getElementById('fabAdd').addEventListener('click', () => {
+        openAddModal(activeTab === 'compras' ? 'compra' : 'new');
+      });
+
+      // Botón inline en Compras
+      document.getElementById('btnNuevaCompraInline').addEventListener('click', () => {
+        openAddModal('compra');
+      });
+
+      // Selector de modo dentro del modal Agregar
+      document.getElementById('addModeNewItem').addEventListener('click', () => switchAddMode('new'));
+      document.getElementById('addModeCompra').addEventListener('click', () => switchAddMode('compra'));
+
+      // Checkboxes Indeterminado / Sin fecha
+      const bindIndet = (chkId, inpId) => {
+        const chk = document.getElementById(chkId);
+        const inp = document.getElementById(inpId);
+        chk.addEventListener('change', () => {
+          inp.disabled = chk.checked;
+          if (chk.checked) inp.value = '';
+        });
+      };
+      bindIndet('editItemIndet', 'editItemExpDate');
+      bindIndet('newItemIndet', 'newItemExpDate');
+      bindIndet('compraIndet', 'compraExpDate');
+
+      // Botones - y + dentro del modal de ítem
+      document.getElementById('btnQtyMinus').addEventListener('click', () => {
+        const it = state.items.find(i => i.id === editingItemId);
+        if (!it || Number(it.qty) <= 0) return;
+        const prevQty = Number(it.qty);
+        it.qty = Math.max(0, Number((prevQty - 1).toFixed(2)));
+        document.getElementById('itemModalQtyDisplay').textContent = it.qty;
+        saveState();
+        renderDespensa();
+        if (it.qty === 0) {
+          pendingZeroItem = { id: it.id, prevQty, unitPrice: Number(it.price) };
+          document.getElementById('zeroItemText').textContent = `¿Qué pasó con ${it.icon} ${it.name}?`;
+          document.getElementById('modalZero').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btnQtyPlus').addEventListener('click', () => {
+        const it = state.items.find(i => i.id === editingItemId);
+        if (!it) return;
+        it.qty = Number((Number(it.qty) + 1).toFixed(2));
+        document.getElementById('itemModalQtyDisplay').textContent = it.qty;
+        saveState();
+        renderDespensa();
+      });
+
+      // Modal regla de desperdicio
+      document.getElementById('btnZeroConsumed').addEventListener('click', () => {
+        if (pendingZeroItem) {
+          state.events.push({
+            id: uid(),
+            itemId: pendingZeroItem.id,
+            type: 'consumed',
+            qty: pendingZeroItem.prevQty,
+            value: pendingZeroItem.prevQty * pendingZeroItem.unitPrice,
+            date: todayStr()
+          });
+          saveState();
+          pendingZeroItem = null;
+          showToast('Registrado como consumido');
+        }
+        document.getElementById('modalZero').classList.add('hidden');
+      });
+
+      document.getElementById('btnZeroWasted').addEventListener('click', () => {
+        if (pendingZeroItem) {
+          state.events.push({
+            id: uid(),
+            itemId: pendingZeroItem.id,
+            type: 'wasted',
+            qty: pendingZeroItem.prevQty,
+            value: pendingZeroItem.prevQty * pendingZeroItem.unitPrice,
+            date: todayStr()
+          });
+          saveState();
+          pendingZeroItem = null;
+          showToast('Registrado como desperdicio');
+        }
+        document.getElementById('modalZero').classList.add('hidden');
+      });
+
+      document.getElementById('btnZeroSkip').addEventListener('click', () => {
+        pendingZeroItem = null;
+        document.getElementById('modalZero').classList.add('hidden');
+      });
+
+      // Guardar edición de ítem
+      document.getElementById('btnSaveItem').addEventListener('click', () => {
+        const it = state.items.find(i => i.id === editingItemId);
+        if (!it) return;
+        it.name = document.getElementById('editItemName').value.trim() || it.name;
+        it.category = document.getElementById('editItemCategory').value;
+        it.icon = document.getElementById('editItemIcon').value.trim() || it.icon;
+        it.unit = document.getElementById('editItemUnit').value;
+        it.color = selectedEditColor;
+        it.price = Number(document.getElementById('editItemPrice').value) || 0;
+        it.buyDate = document.getElementById('editItemBuyDate').value;
+        const isIndet = document.getElementById('editItemIndet').checked;
+        it.isIndeterminate = isIndet;
+        it.expDate = isIndet ? null : (document.getElementById('editItemExpDate').value || null);
+        saveState();
+        document.getElementById('modalItem').classList.add('hidden');
+        renderDespensa();
+        showToast('Producto actualizado');
+      });
+
+      // Eliminar ítem
+      document.getElementById('btnDeleteItem').addEventListener('click', () => {
+        state.items = state.items.filter(i => i.id !== editingItemId);
+        saveState();
+        document.getElementById('modalItem').classList.add('hidden');
+        renderDespensa();
+        showToast('Producto eliminado');
+      });
+
+      // Crear nuevo ítem en Despensa
+      document.getElementById('btnCreateNewItem').addEventListener('click', () => {
+        const name = document.getElementById('newItemName').value.trim();
+        if (!name) {
+          showToast('Escribe un nombre para el producto');
+          return;
+        }
+        const qty = Number(document.getElementById('newItemQty').value) || 0;
+        const price = Number(document.getElementById('newItemPrice').value) || 0;
+        const buyDate = document.getElementById('newItemBuyDate').value || todayStr();
+        const isIndet = document.getElementById('newItemIndet').checked;
+        const expDate = isIndet ? null : (document.getElementById('newItemExpDate').value || null);
+
+        const newItem = {
+          id: uid(),
+          name,
+          category: document.getElementById('newItemCategory').value,
+          icon: document.getElementById('newItemIcon').value.trim() || '📦',
+          color: selectedNewColor,
+          qty,
+          unit: document.getElementById('newItemUnit').value,
+          price,
+          buyDate,
+          expDate,
+          isIndeterminate: isIndet
+        };
+
+        state.items.push(newItem);
+        if (qty > 0 && price > 0) {
+          state.purchases.push({
+            id: uid(),
+            itemId: newItem.id,
+            qty,
+            unitPrice: price,
+            totalPrice: Number((qty * price).toFixed(2)),
+            date: buyDate,
+            expDate,
+            isIndeterminate: isIndet
+          });
+        }
+        saveState();
+        document.getElementById('newItemName').value = '';
+        document.getElementById('modalAdd').classList.add('hidden');
+        switchTab('despensa');
+        showToast('Producto agregado a Despensa');
+      });
+
+      // Registrar nueva compra
+      document.getElementById('btnSaveCompra').addEventListener('click', () => {
+        const itemId = document.getElementById('compraItemSelect').value;
+        const it = state.items.find(i => i.id === itemId);
+        if (!it) {
+          showToast('Primero crea un producto en Despensa');
+          return;
+        }
+        const qty = Number(document.getElementById('compraQty').value) || 1;
+        const type = document.getElementById('compraPriceType').value;
+        const amt = Number(document.getElementById('compraAmount').value) || 0;
+        const date = document.getElementById('compraDate').value || todayStr();
+        const isIndet = document.getElementById('compraIndet').checked;
+        const expDate = isIndet ? null : (document.getElementById('compraExpDate').value || it.expDate);
+
+        const totalPrice = type === 'total' ? amt : qty * amt;
+        const unitPrice = qty > 0 ? totalPrice / qty : amt;
+
+        state.purchases.push({
+          id: uid(),
+          itemId,
+          qty,
+          unitPrice: Number(unitPrice.toFixed(4)),
+          totalPrice: Number(totalPrice.toFixed(2)),
+          date,
+          expDate,
+          isIndeterminate: isIndet
+        });
+
+        it.qty = Number((Number(it.qty) + qty).toFixed(2));
+        if (unitPrice > 0) it.price = Number(unitPrice.toFixed(2));
+        it.buyDate = date;
+        it.isIndeterminate = isIndet;
+        it.expDate = isIndet ? null : expDate;
+
+        saveState();
+        document.getElementById('compraAmount').value = '';
+        document.getElementById('modalAdd').classList.add('hidden');
+        if (activeTab === 'compras') renderCompras();
+        else if (activeTab === 'analisis') renderAnalisis();
+        else renderDespensa();
+        showToast('Compra registrada');
+      });
+
+      // Selectores de gráficos
+      document.getElementById('selectBarMetric').addEventListener('change', renderBarChart);
+      document.getElementById('selectLineMetric').addEventListener('change', renderLineChart);
+      document.getElementById('selectItemPrecio').addEventListener('change', renderLineChart);
+      document.getElementById('selectDoughnutMetric').addEventListener('change', renderDoughnutChart);
+
+      // Exportar JSON
+      document.getElementById('btnExportJSON').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `despensa_respaldo_${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Respaldo JSON descargado');
+      });
+
+      // Importar JSON
+      document.getElementById('inputImportJSON').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.items)) throw new Error('Formato inválido');
+            state = {
+              items: parsed.items || [],
+              purchases: parsed.purchases || [],
+              events: parsed.events || []
+            };
+            saveState();
+            switchTab(activeTab);
+            document.getElementById('modalMenu').classList.add('hidden');
+            showToast('Respaldo importado con éxito');
+          } catch (err) {
+            showToast('Archivo JSON inválido');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Cargar datos de ejemplo
+      document.getElementById('btnLoadSample').addEventListener('click', () => {
+        state = createSampleData();
+        saveState();
+        switchTab(activeTab);
+        document.getElementById('modalMenu').classList.add('hidden');
+        showToast('Datos de ejemplo cargados');
+      });
+
+      // Borrar todo
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        state = { items: [], purchases: [], events: [] };
+        saveState();
+        switchTab(activeTab);
+        document.getElementById('modalMenu').classList.add('hidden');
+        showToast('Todos los datos fueron borrados');
+      });
+    });
+  </script>
+</body>
+</html>
